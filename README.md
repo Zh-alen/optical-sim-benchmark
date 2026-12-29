@@ -1,9 +1,46 @@
-# Optical receiver DSP with JAX and NumPy
+# JAX-Accelerated Optical Communications Simulator
 
 This repository explores dual-polarization optical communication through
 16-QAM, cross-32-QAM and PAM4 simulations. The benchmark asks how long two
 implementations of the same 32-QAM adaptive equalization task take on a
 given machine, and how closely their outputs agree.
+
+## Results
+
+- Accelerated a 32QAM LMS equalizer 26× over a NumPy loop baseline on CPU using JAX just-in-time compilation (131,072 symbols per polarization); benchmarked CPU and Tesla T4 GPU backends.
+- In a separate full 32QAM simulation, [32qamcom.py](32qamcom.py) printed **30.41 dB final SNR on each polarization** (Pol 0 and Pol 1, CPU, JAX 0.12.2). This is an absolute simulated SNR.
+
+### LMS equalizer timings
+
+Median of 10 timed trials per row after the first call. NumPy ran on CPU in both
+sessions. Each ratio uses the NumPy median from the same session.
+
+| Symbols per polarization | JAX backend | NumPy (ms) | JAX (ms) | NumPy / JAX | Relative L2 error |
+| ---: | :--- | ---: | ---: | ---: | ---: |
+| 16,384 | CPU | 1,100.42 | 31.59 | 34.83× | 6.29e-7 |
+| 32,768 | CPU | 1,453.89 | 94.19 | 15.44× | 5.84e-7 |
+| 131,072 | CPU | 6,883.85 | 264.50 | **26.03×** | 6.96e-7 |
+| 16,384 | Tesla T4 | 629.02 | 189.87 | 3.31× | 6.26e-7 |
+| 32,768 | Tesla T4 | 1,357.11 | 379.63 | 3.57× | 5.82e-7 |
+| 131,072 | Tesla T4 | 6,719.52 | 1,518.17 | 4.43× | 6.93e-7 |
+
+**Why was the T4 slower than JAX on CPU?** Each LMS step needs the weights
+updated by the previous symbol. The five-tap, two-polarization filter has
+little independent work per step. That limits GPU parallelism and can make
+execution overhead significant. This is a plausible explanation for these
+measurements, pending profiling. Data transfers were outside the timed region.
+
+The NumPy and JAX kernels use different internal precisions (complex128 and
+complex64 respectively). The ratios describe these specific implementations.
+
+[CPU trials](benchmark_results/cpu.csv) · [GPU trials](benchmark_results/gpu.csv) ·
+[Hardware](benchmark_results/hardware.txt) ·
+[Colab environment snapshot](benchmark_results/environment.txt) ·
+[Benchmark commit](benchmark_results/commit.txt)
+
+The timing runs used Python 3.13.18, JAX 0.11.1 and NumPy 2.4.6.
+Use the core requirements below for installation. The Colab snapshot includes
+runtime-specific packages and local paths.
 
 ## Quick start
 
@@ -75,8 +112,7 @@ affect it. Inspect the output error before interpreting timings. A finite
 error alone does not establish equivalence.
 
 This benchmark covers the LMS equalizer only. It cannot establish full-link
-speedup, a hardware-only speedup or an SNR improvement. No measured performance
-claim is included here.
+speedup, a hardware-only speedup or an SNR improvement.
 
 ## Run the full examples
 
@@ -101,7 +137,7 @@ It uses Equinox and jaxtyping and looks up installed `commplax` distribution
 metadata in `commplax/__init__.py`. A local directory alone may therefore
 raise `PackageNotFoundError`. These optional paths need a compatible Commplax
 environment and have not been validated with the core requirements.
-`generate.py` uses pandas. Interactive Marimo demos require marimo.
+Interactive Marimo demos require marimo.
 
 The bundled DSP code builds on [Commplax](https://github.com/remifan/commplax).
 For example, the 16-QAM receiver uses its CMA kernel, MIMOCell and carrier
