@@ -1,15 +1,9 @@
+# Core environment for benchmark.py, 32qamcom.py and numpy32qam.py.
+# The @jax.jit(static_argnames=...) decorator requires JAX >= 0.8.1.
+# JAX resolves a compatible jaxlib. See README for NVIDIA GPU setup.
+jax>=0.8.1
+numpy>=2.0
+scipy>=1.13
+matplotlib>=3.9
 
-# 基础运行平台
-marimo
-
-# 数学计算与 DSP 核心
-jax
-jaxlib
-numpy
-scipy
-
-# 可视化
-matplotlib
-
-# 你的光通信算法库
-commplax
+# Other examples have optional dependencies. See README before running them.
