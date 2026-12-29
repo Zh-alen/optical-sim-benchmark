@@ -8,7 +8,7 @@ given machine, and how closely their outputs agree.
 ## Results
 
 - Accelerated a 32QAM LMS equalizer 26× over a NumPy loop baseline on CPU using JAX just-in-time compilation (131,072 symbols per polarization); benchmarked CPU and Tesla T4 GPU backends.
-- In a separate full 32QAM simulation, [32qamcom.py](32qamcom.py) printed **30.41 dB final SNR on each polarization** (Pol 0 and Pol 1, CPU, JAX 0.12.2). This is an absolute simulated SNR.
+- In a separate full 32QAM simulation, [32qamcom.py](32qamcom.py) printed **30.41 dB final SNR on each polarization** on CPU with JAX 0.11.1. A separate run with JAX 0.12.2 returned the same values. These are absolute simulated SNRs for the 80 km link.
 
 ### LMS equalizer timings
 
